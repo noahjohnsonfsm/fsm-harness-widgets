@@ -54,7 +54,12 @@ var C=[['Share the engagement doc','Open the doc, press Share (top right), choos
 function turnon(){var h='<div class="su-t">Turn it on</div><div class="su-m">Setup step 5 of 5 · one thing only you can do, then a test. About 2 minutes.</div><div style="margin-top:10px">';
 C.forEach(function(c,k){h+='<div class="su-row"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-c="'+k+'"'+(S.ck[k]?' checked':'')+' style="margin-top:3px"/><span><b style="font-weight:500">'+c[0]+'</b><br><span class="su-m">'+c[1]+'</span></span></label>'+(c[2]&&D.doc?'<button style="flex:none" data-x="doc">'+c[2]+' <i class="ti ti-external-link" aria-hidden="true"></i></button>':'')+'</div>'});
 return h+'</div><div style="margin-top:12px"><button data-x="fin">Setup is done ↗</button></div><div id="su-out"></div>'}
-var V={client:client,depth:depth,progress:progress,review:review,turnon:turnon};
+function confirm_(){var h;
+if(D.existing)return '<div style="display:flex;gap:12px;align-items:flex-start"><i class="ti ti-circle-check" aria-hidden="true" style="font-size:22px;color:var(--text-success)"></i><div style="flex:1"><div class="su-t">This Project is already set up</div><div style="font-size:13px;color:var(--text-secondary);margin-top:2px">It has an engagement doc: <a href="#" data-l="'+esc(D.existing)+'">'+esc(D.name||'the engagement doc')+'</a>. Setting it up again would make a second doc. To start work, say boot.</div></div></div><div style="margin-top:14px"><button data-x="cancel">Cancel ↗</button></div>';
+h='<div style="display:flex;gap:12px;align-items:flex-start"><i class="ti ti-alert-circle" aria-hidden="true" style="font-size:22px;color:var(--text-warning)"></i><div style="flex:1"><div class="su-t">Set up the FSM harness in this Project?</div><div style="font-size:13px;color:var(--text-secondary);margin-top:2px">Only do this once, for a new client engagement.</div></div></div><div style="font-size:13px;margin:12px 0 4px;font-weight:500">If you continue, I will</div><div style="font-size:13px;line-height:1.7">';
+[['ti-file-plus','Create a new engagement doc for this client'],['ti-search','Look up the client in Salesforce and check Basecamp and Drive'],['ti-book','Read past calls, status reports and key documents (you choose how far back)'],['ti-clock','Take about 10 minutes of your time over the next steps, plus reading time']].forEach(function(r){h+='<div><i class="ti '+r[0]+'" aria-hidden="true" style="color:var(--text-secondary);margin-right:8px"></i>'+r[1]+'</div>'});
+return h+'</div><div class="su-m" style="margin-top:10px">Nothing is created until you press Yes. You can stop at any point.</div><div style="display:flex;gap:8px;margin-top:14px"><button data-x="yes">Yes, set it up ↗</button><button data-x="cancel">Cancel ↗</button></div>'}
+var V={confirm:confirm_,client:client,depth:depth,progress:progress,review:review,turnon:turnon};
 function draw(){$('su').innerHTML=(V[D.screen]||function(){return 'Unknown setup screen.'})()}
 function copy(text,out){var done=function(){$(out).textContent='Copied'};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,function(){sel(out)});else sel(out)}
 function sel(out){var el=$('su-ins');if(el){var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r);$(out).textContent='Selected: press Ctrl+C'}else $(out).textContent='Type: continue setup'}
@@ -65,6 +70,8 @@ if(d.p!==undefined){S.p=+d.p;draw();return}
 if(d.k!==undefined){S.pick=+d.k;draw();return}
 if(d.v!==undefined){S.ans[S.ri]=d.v;if(d.v!=='n')S.ri++;draw();return}
 var x=d.x;
+if(x==='yes')send('Setup: confirmed (on the card)');
+if(x==='cancel')send('Setup: cancelled');
 if(x==='use'){var a=A[S.a];send('Setup: client '+a.name+' · project '+a.projects[S.p].name)}
 if(x==='recheck')send('Setup: check access again');
 if(x==='copy')copy(D.instructions,'su-cp');
@@ -80,5 +87,5 @@ if(x==='doc')open_(D.doc);
 if(x==='fin'){if(S.ck.indexOf(0)>-1)$('su-out').innerHTML='<div class="su-err">Tick both first. If the doc can\'t be shared today, say so in chat and I\'ll remind you at the next boot.</div>';else send('Setup: turned on')}});
 $('su').addEventListener('change',function(e){if(e.target.dataset.c!==undefined){S.ck[+e.target.dataset.c]=e.target.checked?1:0;var o=$('su-out');if(o)o.innerHTML=''}});
 $('su').addEventListener('input',function(e){if(e.target.id==='su-fix')S.note[S.ri]=e.target.value});
-$('su-sr').textContent='Engagement setup, '+({client:'step 1: find the client',depth:'step 2: how far back',progress:'step 3: bringing it in',review:'step 4: check what I found',turnon:'step 5: turn it on'}[D.screen]||'');
+$('su-sr').textContent='Engagement setup, '+({confirm:D.existing?'this Project is already set up':'confirm before anything is created',client:'step 1: find the client',depth:'step 2: how far back',progress:'step 3: bringing it in',review:'step 4: check what I found',turnon:'step 5: turn it on'}[D.screen]||'');
 draw();
